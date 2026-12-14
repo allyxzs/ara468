@@ -1,0 +1,154 @@
+"Data e hora em ISO 8601, sempre com fuso."
+scalar DateTime
+
+"Diretiva de cache declarada pela loja."
+directive @cache(ttl: Int = 60) on FIELD_DEFINITION
+
+"Consultas de leitura da loja."
+type Query {
+  "Todos os produtos da vitrine."
+  produtos: [Produto!]!
+  "Um produto pelo identificador."
+  produto(id: ID!): Produto
+  "Pedidos de um cliente."
+  pedidosDoCliente(clienteId: ID!): [Pedido!]!
+  "Busca paginada por termo."
+  busca(termo: String!, first: Int, after: String): [Produto!]!
+  "Um cliente pelo identificador."
+  cliente(id: ID!): Cliente
+}
+
+"Escritas da loja."
+type Mutation {
+  "Cria um pedido a partir do input."
+  criarPedido(input: CriarPedidoInput!): Pedido!
+  "Ajusta o preço de um produto."
+  atualizarPreco(produtoId: ID!, preco: Float!): Produto
+  "Cancela um pedido."
+  cancelarPedido(id: ID!, motivo: String): Pedido
+}
+
+"Produto vendido na loja."
+type Produto {
+  "Identificador do produto."
+  id: ID!
+  "Nome de exibição."
+  nome: String!
+  "Descrição longa."
+  descricao: String
+  "Preço atual em reais."
+  preco: Float!
+  "Preço antigo em reais."
+  precoAntigo: Float @deprecated
+  "Unidades em estoque."
+  estoque: Int!
+  "Categoria do produto."
+  categoria: Categoria
+  "Etiquetas livres."
+  tags: [String!]!
+  "Avaliações recebidas."
+  avaliacoes: [Avaliacao!]!
+}
+
+"Cliente cadastrado."
+type Cliente {
+  "Identificador do cliente."
+  id: ID!
+  "Nome completo."
+  nome: String!
+  "E-mail obrigatório do cliente."
+  email: String
+  "Pedidos já feitos."
+  pedidos: [Pedido!]!
+  "Endereço de entrega."
+  endereco: Endereco
+}
+
+"Pedido feito por um cliente."
+type Pedido {
+  "Identificador do pedido."
+  id: ID!
+  "Número legível do pedido."
+  numero: String!
+  "Situação atual."
+  status: StatusPedido!
+  "Total em reais."
+  total: Float!
+  "Itens comprados."
+  itens: [ItemPedido!]!
+  "Quem comprou."
+  cliente: Cliente!
+  "Quando foi criado."
+  criadoEm: DateTime!
+}
+
+"Linha de um pedido."
+type ItemPedido {
+  "Produto comprado."
+  produto: Produto!
+  "Quantidade comprada."
+  quantidade: Int!
+  "Preço unitário na compra."
+  precoUnitario: Float!
+}
+
+"Categoria de produtos, com pai opcional."
+type Categoria {
+  "Identificador da categoria."
+  id: ID!
+  "Nome da categoria."
+  nome: String!
+  "Produtos desta categoria."
+  produtos: [Produto!]!
+  "Categoria acima desta."
+  categoriaPai: Categoria
+}
+
+"Avaliação de um produto."
+type Avaliacao {
+  "Identificador da avaliação."
+  id: ID!
+  "Nota de 1 a 5."
+  nota: Int!
+  comentario: String
+  "Quem avaliou."
+  autor: Cliente
+}
+
+type Endereco {
+  "Logradouro e número."
+  rua: String!
+  "Cidade."
+  cidade: String!
+  cep: String
+}
+
+"Situação de um pedido."
+enum StatusPedido {
+  "Aguardando pagamento."
+  PENDENTE
+  "Pago e separado."
+  PAGO
+  "Saiu para entrega."
+  ENVIADO @deprecated(reason: "Use EM_TRANSITO")
+  "A caminho do cliente."
+  EM_TRANSITO
+  "Cancelado."
+  CANCELADO
+}
+
+"Dados para criar um pedido."
+input CriarPedidoInput {
+  "Cliente que está comprando."
+  clienteId: ID!
+  "Itens do pedido."
+  itens: [ItemInput!]!
+}
+
+"Item dentro do input de pedido."
+input ItemInput {
+  "Produto desejado."
+  produtoId: ID!
+  "Quantidade desejada."
+  quantidade: Int!
+}

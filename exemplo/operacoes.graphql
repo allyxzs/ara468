@@ -1,0 +1,82 @@
+query Vitrine {
+  produtos {
+    id
+    nome
+    preco
+    precoAntigo
+  }
+}
+
+query PedidoCompleto {
+  cliente(id: "1") {
+    id
+    nome
+    pedidos {
+      id
+      itens {
+        produto {
+          categoria {
+            categoriaPai {
+              categoriaPai {
+                produtos {
+                  categoria {
+                    nome
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+query FichaProduto {
+  produto(id: "9") {
+    ...ProdutoBasico
+    estoque
+  }
+}
+
+query ArvoreCategoria {
+  produto(id: "9") {
+    categoria {
+      ...CategoriaArvore
+    }
+  }
+}
+
+query CampoErrado {
+  produto(id: "2") {
+    id
+    nome
+    descontoMagico
+  }
+}
+
+mutation AjustePreco {
+  atualizarPreco(produtoId: "1", preco: 10.5) {
+    id
+    preco
+  }
+}
+
+fragment ProdutoBasico on Produto {
+  id
+  nome
+  preco
+}
+
+fragment ClienteResumo on Cliente {
+  id
+  nome
+}
+
+fragment CategoriaArvore on Categoria {
+  id
+  nome
+  categoriaPai {
+    ...CategoriaArvore
+  }
+}
